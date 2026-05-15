@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SVG Line Chart</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f8fafc; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.1); width: 100%; max-width: 500px; text-align: center; }
+        h2 { color: #0f172a; margin-bottom: 15px; }
+        textarea { width: 100%; height: 60px; padding: 10px; border: 2px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px; font-family: monospace; }
+        svg { width: 100%; height: 200px; border-left: 2px solid #e2e8f0; border-bottom: 2px solid #e2e8f0; }
+        path { fill: none; stroke: #3b82f6; stroke-width: 3; stroke-linecap: round; transition: d 0.4s; }
+        circle { fill: #1e293b; stroke: #3b82f6; stroke-width: 2; transition: 0.2s; }
+        circle:hover { fill: #3b82f6; r: 6; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>📊 SVG Line Chart</h2>
+        <textarea id="data" placeholder="Raqqamlarni vergul bilan yozing: 10, 25, 18, 40, 32, 55, 42"></textarea>
+        <svg id="chart" viewBox="0 0 400 200"></svg>
+    </div>
+
+    <script>
+        const textarea = document.getElementById('data');
+        const svg = document.getElementById('chart');
+
+        function drawChart() {
+            const raw = textarea.value.trim();
+            if (!raw) return;
+            
+            const nums = raw.split(',').map(Number).filter(n => !isNaN(n));
+            if (nums.length < 2) return;
+
+            const max = Math.max(...nums) || 1;
+            const width = 400, height = 200, padding = 20;
+            const xStep = (width - padding * 2) / (nums.length - 1);
+
+            let pathD = '';
+            let points = '';
+
+            nums.forEach((val, i) => {
+                const x = padding + i * xStep;
+                const y = height - padding - (val / max) * (height - padding * 2);
+                pathD += (i === 0 ? `M ${x} ${y}` : ` L ${x} ${y}`);
+                points += `<circle cx="${x}" cy="${y}" r="4"/>`;
+            });
+
+            svg.innerHTML = `<path d="${pathD}"/>${points}`;
+        }
+
+        textarea.addEventListener('input', drawChart);
+        textarea.value = "15, 30, 12, 45, 28, 50, 35, 42";
+        drawChart();
+    </script>
+</body>
+</html>
